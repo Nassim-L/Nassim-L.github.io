@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nassim is watching back</title>
+<meta name="claude:search" content="An interactive art website and personal bio about being watched, inspired by George Orwell's Nineteen Eighty-Four. A giant engraved eye with a red iris opens in the dark and follows the visitor, a file shows what the page noticed about them, a crowd of eyes hides one that looks away, and a face appears only when they stay still. Black, concrete grey and red. Also: portfolio, generative art, surveillance art.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#0a0a0a;--ash:#c4c3bd;--red:#d8200f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--ash);font:17px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.06;margin:0;text-transform:uppercase;text-wrap:balance}
+h2{font-size:clamp(40px,6.4vw,86px)}
+p{margin:0;max-width:58ch}
+a{color:inherit}
+canvas{display:block;width:100%}
+button{font:600 16px Archivo,Arial,sans-serif;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.band{padding:clamp(64px,9vw,120px) max(5vw,18px)}
+.in{max-width:1240px;margin:auto}
+.ash{background:var(--ash);color:var(--ink)}
+
+#top{position:relative;height:100svh;min-height:600px;overflow:hidden}
+#eye{position:absolute;inset:0;height:100%}
+nav{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;padding:10px max(5vw,18px)}
+nav div{display:flex;gap:clamp(14px,3vw,34px)}
+nav a,nav button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font-weight:600;text-decoration:none}
+nav a:hover,nav button:hover{text-decoration:underline;text-underline-offset:5px}
+#mo{position:absolute;z-index:3;top:60px;right:max(5vw,18px);padding:0 16px;border:0;background:var(--ash);color:var(--ink)}
+.say{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:90px max(5vw,18px) 26px;background:linear-gradient(#0a0a0a00,#0a0a0a 45%)}
+h1{font-size:clamp(56px,7.35vw,132px);color:#f1f0ea}
+.say div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 40px;margin-top:12px}
+.say small{font-size:15px}
+
+.file{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,72px);align-items:stretch}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:32px 0 0}
+dl div{border-top:2px solid var(--ink);padding:12px 0 20px}
+dt{font-size:16px}
+dd{margin:0;font:clamp(30px,3.7vw,50px)/1.15 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.map{display:flex;flex-direction:column;background:var(--ink);color:var(--ash);min-height:440px}
+.map canvas{flex:1;height:0;min-height:360px}
+.map p{padding:14px 18px;font-size:16px}
+.file+p{margin-top:34px;font-weight:600;font-size:20px;max-width:none}
+
+#crowd{padding-bottom:0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px 40px;margin-bottom:34px}
+.head p{max-width:38ch}
+#eyes{height:clamp(430px,74svh,760px);cursor:crosshair;touch-action:manipulation}
+.found{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 30px;padding:18px max(5vw,18px);background:#191919;min-height:84px}
+.found button{border:2px solid var(--ash);background:none;color:inherit;padding:0 20px}
+.found button:hover{background:var(--ash);color:var(--ink)}
+
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(28px,5vw,80px);align-items:end}
+.two p+p{margin-top:1em}
+
+#lines{background:var(--red);color:#fff}
+#lines .big{font-size:clamp(38px,7vw,104px);line-height:1.18;padding:clamp(34px,7vw,92px) 0}
+#lines span{position:relative;display:inline-block;white-space:nowrap}
+#lines span::after{content:"";position:absolute;inset:.1em -.05em .06em;background:var(--ink);transform:scaleX(var(--hide,0));transform-origin:right}
+
+#still{position:relative;padding:0}
+#face{height:100svh;min-height:560px}
+#still div{position:absolute;left:0;right:0;bottom:0;padding:110px max(5vw,18px) 34px;background:linear-gradient(#0a0a0a00,#0a0a0a 62%);pointer-events:none}
+#still p{margin-top:10px}
+
+footer{background:var(--ink)}
+#shut{height:clamp(240px,46vw,560px)}
+.end{padding:0 max(5vw,18px) 34px}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0 56px}
+.links a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
+.links a:hover{background:var(--ash);color:var(--ink)}
+.fine{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 30px;font-size:15px}
+
+@media(max-width:760px){
+ .file,.two{grid-template-columns:minmax(0,1fr)}
+ h1{font-size:clamp(52px,17.5vw,110px)}
+ .say p{font-size:17px}
+}
+:root.calm *{animation:none!important}
+:root.calm{scroll-behavior:auto}
+</style>
+<script>
+const slow=matchMedia('(prefers-reduced-motion:reduce)').matches;let motion=null;
+try{motion=localStorage.getItem('motion')}catch(e){}
+if(slow&&motion!=='on')document.documentElement.classList.add('calm');
+</script>
+</head>
+<body>
+<header id="top">
+ <canvas id="eye" role="img" aria-label="A giant engraved eye with a red iris that follows you"></canvas>
+ <nav aria-label="Main"><a href="#top">Nassim</a><div><a href="#file">You</a><a href="#crowd">Crowd</a><a href="#me">Me</a><button id="snd" type="button" aria-pressed="false">Sound on</button></div></nav>
+ <button id="mo" type="button" hidden>Play animations</button>
+ <div class="say"><h1>Big Brother is watching you</h1><div><p>I'm Nassim. I make art with code, and I watch back.</p><small>Headline: George Orwell, Nineteen Eighty-Four, 1949</small></div></div>
+</header>
+<main>
+<section id="file" class="band ash"><div class="in">
+ <div class="file"><div><h2>You have been here a moment. I have a file.</h2>
+  <dl>
+   <div><dt>I have watched you for</dt><dd id="d0">0 s</dd></div><div><dt>You arrived at</dt><dd id="d1">now</dd></div>
+   <div><dt>Your window measures</dt><dd id="d2">?</dd></div><div><dt>Your language</dt><dd id="d3">?</dd></div>
+   <div><dt>Your hand has travelled</dt><dd id="d4">0 cm</dd></div><div><dt>You looked away</dt><dd id="d5">0 times</dd></div>
+  </dl></div>
+  <div class="map"><canvas id="trail" role="img" aria-label="A live drawing of your movements on this page"></canvas><p>Your portrait, drawn by your own movements on this page. The red dot is you, now.</p></div>
+ </div>
+ <p>None of this leaves your screen. I told you what I took. Who else does?</p>
+</div></section>
+
+<section id="crowd" class="band"><div class="in head"><h2>Everyone is looking. One is not.</h2><p>Find the eye that refuses to follow you, and touch it.</p></div></section>
+<canvas id="eyes" role="img" aria-label="A crowd of eyes all following you, except one"></canvas>
+<div class="found"><p id="msg" aria-live="polite">It is in there somewhere, looking at something else.</p><button id="show" type="button">Show me</button></div>
+
+<section id="me" class="band ash"><div class="in two"><h2>I want to make things that look back at you.</h2>
+ <div><p>I'm Nassim. I want to be an artist, and code is the material I have. It can wait, react, remember and stare, which a painting can't.</p><p>We carry the camera ourselves now. We charge it at night and sleep next to it. I want to make work that lets you feel that for a minute, then gives you the choice back.</p></div></div></section>
+
+<section id="lines" class="band"><div class="in">
+ <p class="big">They can record where I look. Never what I see.</p>
+ <p class="big">A camera remembers everything and understands nothing.</p>
+ <p class="big">When everyone performs, silence is a rebellion.</p>
+</div></section>
+
+<section id="still"><canvas id="face" role="img" aria-label="A face made of lines that becomes clear when you stay still"></canvas><div><h2>Stay still and it finds you</h2><p>Move, and you are only noise.</p></div></section>
+</main>
+<footer id="links"><canvas id="shut" role="img" aria-label="The eye closing"></canvas>
+ <div class="end in"><h2>It ends when you stop looking</h2><div class="links" id="soc"></div>
+ <div class="fine"><span>Made with code by Nassim</span><span>Inspired by George Orwell</span></div></div></footer>
+
+<script>
+{
+// ---------- EDIT ME: put your links between the quotes ----------
+const LINKS=[
+ ['Instagram',''],
+ ['TikTok',''],
+ ['GitHub',''],
+];
+// ----------------------------------------------------------------
+const $=i=>document.getElementById(i),root=document.documentElement,RED='#d8200f',ASH='#c4c3bd',INK='#0a0a0a';
+const R=(a,b)=>a+Math.random()*(b-a),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x*x*(3-2*x),G=(x,s)=>Math.exp(-(x*x)/(s*s));
+let calm=root.classList.contains('calm');
+const got=LINKS.filter(l=>l[1]);
+$('soc').innerHTML=got.length?got.map(([n,u])=>`<a href="${u}">${n}</a>`).join(''):'<p>My links are landing here soon.</p>';
+
+// ---- what the page notices (kept in memory only) ----
+const born=performance.now(),pts=[];let mx=innerWidth*.5,my=innerHeight*.45,moved=-9e9,dist=0,away=0,ls=scrollY,still=0;
+$('d1').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+$('d3').textContent=(navigator.language||'unknown').toUpperCase();
+const size=()=>$('d2').textContent=innerWidth+' × '+innerHeight;size();
+function note(){pts.push([clamp(mx/innerWidth),clamp((my+scrollY)/root.scrollHeight)]);if(pts.length>1400)pts.splice(0,200)}
+function at(x,y){dist+=Math.min(400,Math.hypot(x-mx,y-my));mx=x;my=y;moved=performance.now();note();if(calm)draw()}
+addEventListener('pointermove',e=>at(e.clientX,e.clientY),{passive:true});
+addEventListener('pointerdown',e=>at(e.clientX,e.clientY),{passive:true});
+addEventListener('touchmove',e=>at(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){away++;if(ac)ac.suspend()}else if(ac&&on)ac.resume()});
+function facts(){const s=(performance.now()-born)/1000|0;$('d0').textContent=s<60?s+' s':(s/60|0)+' min '+s%60+' s';const c=dist/37.8;$('d4').textContent=c<100?Math.round(c)+' cm':(c/100).toFixed(1)+' m';$('d5').textContent=away+(away===1?' time':' times')}
+setInterval(facts,500);
+
+// ---- the gaze: follows you, wanders when you go quiet ----
+let gx=0,gy=0,tx=0,ty=0,next=0,blink=0,nb=6000,lg=0;
+function gaze(now){
+ const idle=now-moved,dt=lg?Math.min(30,(now-lg)/16.7):1;lg=now;
+ if(idle>3500){if(now>next){next=now+R(900,2600);tx=R(-.8,.8);ty=R(-.5,.6)}}
+ else{tx=clamp(mx/innerWidth*2-1,-1,1);ty=clamp(my/innerHeight*2-.9,-1,1)}
+ const k=calm?1:1-Math.pow(.88,dt);gx+=(tx-gx)*k;gy+=(ty-gy)*k;
+ still=calm?1:clamp(still+(idle>500?.014:-.07)*dt);
+ if(now>nb){blink=now;nb=now+R(3500,8000)}
+}
+// iris painted once, then reused
+const iris=document.createElement('canvas');iris.width=iris.height=720;
+{const c=iris.getContext('2d');c.translate(360,360);c.fillStyle='#2a0502';c.beginPath();c.arc(0,0,352,0,7);c.fill();
+ for(let i=0;i<900;i++){const a=R(0,6.283),r0=R(90,190),r1=R(230,345),b=R(-.07,.07);c.strokeStyle=['#d8200f','#ff5a3c','#8f1207','#4a0903','#ffb199'][i%23===0?4:i%4];c.globalAlpha=R(.35,.95);c.lineWidth=R(.8,4);c.beginPath();c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);c.quadraticCurveTo(Math.cos(a+b)*(r0+r1)/2,Math.sin(a+b)*(r0+r1)/2,Math.cos(a+b*.4)*r1,Math.sin(a+b*.4)*r1);c.stroke()}
+ c.globalAlpha=1;const g=c.createRadialGradient(0,0,255,0,0,355);g.addColorStop(0,'#0000');g.addColorStop(1,'#050000');c.fillStyle=g;c.beginPath();c.arc(0,0,355,0,7);c.fill()}
+const LASH=Array.from({length:64},(_,i)=>[-.93+i/63*1.86,R(.65,1.2),R(-.22,.22)]);
+function drawEye(c,w,h,open,cy,a){
+ c.fillStyle=INK;c.fillRect(0,0,w,h);const cx=w/2,N=56,S=t=>Math.pow(Math.max(0,1-t*t),.72);
+ const up=t=>cy-a*(.05+.41*open)*S(t)+a*.06*t+a*.1*(1-open)*S(t),lo=t=>cy+a*.27*S(t)*(.35+.65*open)+a*.06*t;
+ const top=t=>Math.min(up(t),lo(t)),T=i=>-Math.cos(i/N*Math.PI),mix=(t,m)=>S(clamp(t,-1,1))*(1-m)+G(t,.78)*m;
+ // engraved skin
+ c.lineCap='round';
+ for(let k=1;k<=30;k++)for(const side of[-1,1]){
+  if(side>0&&k>20)continue;const f=1-k/(side<0?31:21);c.strokeStyle=ASH;c.globalAlpha=f*.62*(k%5?1:.55);c.lineWidth=a*(.0022+.0034*f);c.beginPath();
+  for(let i=0;i<=90;i++){const t=-1.7+i/90*3.4,m=clamp(k/9),b=mix(t,m),n=Math.sin(t*9+k*1.9)*a*.0022+a*.06*t,
+    y=side<0?Math.min(cy-a*(.05+.41*open-.1*(1-open))*b,cy+a*.27*b*(.35+.65*open))-k*a*.0235*(.55+.75*G(t,1)):cy+a*.27*b*(.35+.65*open)+k*a*.021*(.6+.5*G(t,1));
+    i?c.lineTo(cx+t*a,y+n):c.moveTo(cx+t*a,y+n)}c.stroke()}
+ c.globalAlpha=1;
+ // eyeball
+ c.beginPath();for(let i=0;i<=N;i++){const t=T(i);c.lineTo(cx+t*a,top(t))}for(let i=N;i>=0;i--){const t=T(i);c.lineTo(cx+t*a,lo(t))}c.closePath();c.save();c.fillStyle='#000';c.fill();c.clip();
+ let g=c.createRadialGradient(cx,cy,a*.1,cx,cy,a);g.addColorStop(0,'#eceae3');g.addColorStop(.5,'#b3b1aa');g.addColorStop(1,'#33312f');c.fillStyle=g;c.fillRect(cx-a,cy-a,2*a,2*a);
+ const r=a*.33,ix=cx+gx*a*.32,iy=cy-a*.06+gy*a*.11;c.drawImage(iris,ix-r,iy-r,2*r,2*r);
+ const p=r*(.34+.14*still);c.fillStyle='#000';c.beginPath();c.arc(ix,iy,p,0,7);c.fill();
+ // you, reflected in the pupil
+ c.fillStyle='#4b4a48';c.beginPath();c.arc(ix,iy-p*.12,p*.2,0,7);c.fill();c.beginPath();c.ellipse(ix,iy+p*.56,p*.42,p*.4,0,Math.PI,0);c.fill();
+ c.fillStyle='#fffd';c.beginPath();c.ellipse(ix-r*.42,iy-r*.45,r*.15,r*.1,-.6,0,7);c.fill();
+ g=c.createLinearGradient(0,cy-a*.47*open,0,cy-a*.05);g.addColorStop(0,'#000d');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(cx-a,cy-a,2*a,2*a);c.restore();
+ // lashes, then lids
+ c.strokeStyle='#d5d3cb';for(const[t,l,j]of LASH){const x=cx+t*a,y=top(t),d=open*2-1,L=a*.13*l;c.lineWidth=a*.0045;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+t*L*.75,y-d*L*.3,x+(t*1.05+j)*L,y-d*L);c.stroke()}
+ c.strokeStyle='#e9e7e0';c.lineWidth=a*.012;c.beginPath();for(let i=0;i<=N;i++){const t=T(i);c.lineTo(cx+t*a,top(t))}c.stroke();
+ c.lineWidth=a*.005;c.beginPath();for(let i=0;i<=N;i++){const t=T(i);c.lineTo(cx+t*a,lo(t))}c.stroke();
+}
+function lid(now){
+ if(calm)return 1;const t=(now-born)/1000;
+ let o=t<1.1?0:t<2.3?.13*ease(clamp((t-1.1)/.5)):.13+.87*ease(clamp((t-2.3)/1.3));
+ const b=(now-blink)/230;if(blink&&b<1)o*=Math.abs(b*2-1);return o}
+
+// ---- crowd ----
+let odd=[.62,.4],told=false,cells=[];
+function drawCrowd(c,w,h,now,d){
+ c.fillStyle=INK;c.fillRect(0,0,w,h);const s=clamp(w/11,62*d,112*d),nx=Math.ceil(w/s),ny=Math.ceil(h/(s*.62)),box=$('eyes').getBoundingClientRect(),px=(mx-box.left)*d,py=(my-box.top)*d;
+ const oi=Math.min(nx-2,odd[0]*nx|0),oj=Math.min(ny-2,odd[1]*ny|0);cells=[oi,oj,s/d,nx,ny];const sx=(w-nx*s)/2;cells.push(sx/d);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const me=i===oi&&j===oj,x=sx+(i+.5)*s,y=(j+.5)*s*.62,n=Math.sin(i*127.1+j*311.7)*43758.5,q=n-Math.floor(n),a=s*(.36+.1*q);
+  let o=1;if(!calm&&!me){const b=(now/1000+q*9)%(4+q*5);if(b<.2)o=Math.abs(b*10-1)}
+  const H=a*.62*o+a*.02;c.beginPath();c.moveTo(x-a,y);c.quadraticCurveTo(x,y-H*1.5,x+a,y);c.quadraticCurveTo(x,y+H*1.2,x-a,y);
+  c.fillStyle=me&&told?'#fff':`rgb(${120+q*90|0},${119+q*89|0},${114+q*86|0})`;c.fill();c.save();c.clip();
+  let dx=px-x,dy=py-y;if(me&&!told){dx=-dx;dy=-dy}const m=Math.hypot(dx,dy)||1,k=Math.min(1,m/(s*1.2)),ex=x+dx/m*a*.45*k,ey=y+dy/m*a*.2*k;
+  c.fillStyle=me&&told?RED:INK;c.beginPath();c.arc(ex,ey,a*.33,0,7);c.fill();c.fillStyle=me&&told?INK:ASH;c.beginPath();c.arc(me&&told?ex:ex-a*.1,me&&told?ey:ey-a*.1,a*(me&&told?.15:.06),0,7);c.fill();c.restore();
+  if(me&&told){c.strokeStyle=RED;c.lineWidth=2.5*d;c.strokeRect(x-s*.48,y-s*.3,s*.96,s*.6)}
+ }}
+function reveal(m){told=true;$('msg').textContent=m;$('show').textContent='Hide it again';draw()}
+$('eyes').addEventListener('click',e=>{const b=$('eyes').getBoundingClientRect(),i=Math.floor((e.clientX-b.left-cells[5])/cells[2]),j=Math.floor((e.clientY-b.top)/(cells[2]*.62));if(told)return;if(i===cells[0]&&j===cells[1])reveal('You found it. That one is me.');else $('msg').textContent='No. That one is watching you.'});
+$('show').onclick=()=>{if(told){told=false;odd=[R(.1,.9),R(.12,.85)];$('msg').textContent='It moved. Find it again.';$('show').textContent='Show me';draw()}else reveal('There. That one is me.')};
+
+// ---- trail ----
+function drawTrail(c,w,h,d){
+ c.fillStyle=INK;c.fillRect(0,0,w,h);const p=24*d,X=u=>p+u*(w-2*p),Y=v=>p+v*(h-2*p);c.strokeStyle='#2b2b2a';c.lineWidth=d;for(let i=0;i<=8;i++){c.beginPath();c.moveTo(p,Y(i/8));c.lineTo(w-p,Y(i/8));c.stroke()}
+ c.strokeStyle=ASH;c.lineWidth=1.3*d;c.lineJoin='round';c.beginPath();for(const[u,v]of pts)c.lineTo(X(u),Y(v));c.stroke();
+ const l=pts[pts.length-1]||[.5,0];c.fillStyle=RED;c.beginPath();c.arc(X(l[0]),Y(l[1]),7*d,0,7);c.fill()}
+
+// ---- face in the noise ----
+function lum(u,v){
+ const e=(u/(.47-Math.max(0,v)*.14))**2+((v+.06)/.66)**2;let l=.05;
+ if(v>.72&&Math.abs(u)<.25+(v-.7)*2.4)l=.2-u*.12;
+ if(Math.abs(u)<.23&&v>.4&&v<.8)l=.3-u*.5;
+ if(e<1){
+  l=.6-u*.95-e*.22;l*=1-.45*G(v-.62,.12);
+  for(const s of[-1,1]){const x=u-s*.19;l*=1-.55*G(x,.13)*G(v+.09,.075);l*=1-.97*G(x,.13)*G(v+.205-x*s*.12,.034)}
+  l*=1-.65*G(u-.06,.035)*G(v-.05,.17);l+=.22*G(u+.015,.025)*G(v-.05,.16);l*=1-.8*G(u,.09)*G(v-.225,.022);
+  l*=1-.96*G(u,.15)*G(v-.37,.024);l*=1-.45*G(u,.09)*G(v-.455,.025);l+=.12*G(u+.03,.09)*G(v-.41,.02);
+  if(v<-.47+u*u*1.05+.05*Math.sin(u*6+1))l=.05;
+ }
+ return clamp(l,0,1)}
+let grid=null,gk='';
+function drawFace(c,w,h,now,d){
+ const rows=Math.round(clamp(h/d/6,80,140)),cols=Math.round(clamp(w/d/2.6,130,400)),key=rows+'/'+cols+'/'+w+'/'+h,sc=Math.min(w*.82,h*.54),cy=h*.44;
+ const U=i=>(i/cols*w-w/2)/sc,V=j=>((j+.5)/rows*h-cy)/sc*1.0;
+ if(key!==gk){gk=key;grid=new Float32Array(rows*cols);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)grid[j*cols+i]=lum(U(i),V(j))}
+ c.fillStyle=INK;c.fillRect(0,0,w,h);const f=ease(still),lh=h/rows,cw=w/cols;
+ for(let j=0;j<rows;j++){
+  const v=V(j),jit=(1-f)*(Math.sin(j*12.9+(now/90|0)*7.3)*cols*.16+Math.sin(now/300+j*.35)*cols*.05)|0;c.fillStyle=f<.98&&j%17===(now/120|0)%17?RED:'#dedcd4';const mid=(j+.5)*lh,T=[];
+  for(let i=0;i<cols;i++){
+   let k=i+jit;k=k<0?0:k>=cols?cols-1:k;let l=grid[j*cols+k];const u=U(k);
+   if(v>-.13&&v<-.02)for(const s of[-1,1]){const x=u-s*.19,y=v+.075,q=(x/.105)**2+(y/.044)**2;if(q<1)l=(x-gx*.04)**2+(y-gy*.01)**2<.0016?.02:.95}
+   l*=.25+.75*f;if(f<1)l+=(1-f)*.3*Math.abs(Math.sin(i*78.2+j*37.7+now*.01));
+   T.push(l<.055?0:l*lh*.47)}
+  c.globalAlpha=.2;c.fillRect(0,Math.round(mid),w,1);c.globalAlpha=1;
+  c.beginPath();c.moveTo(0,mid);T.forEach((t,i)=>c.lineTo((i+.5)*cw,mid-t));c.lineTo(w,mid);for(let i=cols-1;i>=0;i--)c.lineTo((i+.5)*cw,mid+T[i]);c.fill();
+ }}
+
+// ---- one loop for whatever is on screen ----
+const vis=new Set(),fits={};
+function ctx(id){const e=$(id),d=Math.min(devicePixelRatio||1,id==='face'?1.5:2),w=Math.round(e.clientWidth*d),h=Math.round(e.clientHeight*d);if(e.width!==w||e.height!==h){e.width=w;e.height=h}return[e.getContext('2d'),w,h,d]}
+function draw(now=performance.now()){
+ gaze(now);
+ if(vis.has('eye')){const f=calm?1:ease(clamp((now-born-2300)/1300)),y=document.querySelector('.say').style;y.opacity=f;y.transform=`translateY(${(1-f)*24}px)`;const[c,w,h]=ctx('eye');drawEye(c,w,h,lid(now),h*(w>h?.41:.36),Math.min(w*.46,h*.66))}
+ if(vis.has('trail')){const[c,w,h,d]=ctx('trail');drawTrail(c,w,h,d)}
+ if(vis.has('eyes')){const[c,w,h,d]=ctx('eyes');drawCrowd(c,w,h,now,d)}
+ if(vis.has('face')){const[c,w,h,d]=ctx('face');drawFace(c,w,h,now,d)}
+ if(vis.has('shut')){const[c,w,h]=ctx('shut'),left=root.scrollHeight-innerHeight-scrollY;drawEye(c,w,h,calm?0:ease(clamp((left-30)/(innerHeight*.55))),h*.5,Math.min(w*.44,h*.86))}
+}
+let looping=false;
+function loop(n){if(calm||!vis.size){looping=false;return}draw(n);requestAnimationFrame(loop)}
+function wake(){if(calm)draw();else if(!looping){looping=true;requestAnimationFrame(loop)}}
+const seer=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?vis.add(e.target.id):vis.delete(e.target.id);wake()});
+for(const i of['eye','trail','eyes','face','shut'])seer.observe($(i));
+
+// ---- censored lines uncover as you scroll ----
+const said=[...document.querySelectorAll('#lines .big')];
+said.forEach(p=>p.innerHTML=p.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' '));
+function bars(){for(const p of said){const b=p.getBoundingClientRect(),n=p.children.length,k=calm?1:clamp((innerHeight*.86-b.top)/(innerHeight*.5));[...p.children].forEach((s,i)=>s.style.setProperty('--hide',(1-clamp(k*(n+2)-i-.5)).toFixed(3)))}}
+addEventListener('scroll',()=>{dist+=Math.min(600,Math.abs(scrollY-ls));ls=scrollY;moved=performance.now();note();bars();if(calm)draw()},{passive:true});
+addEventListener('resize',()=>{size();bars();wake()});bars();
+
+// ---- sound: a low hum and a heartbeat ----
+let ac=null,on=false,beat=0,master;
+function thump(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(74,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.26);o.connect(g);g.connect(master);o.start(t);o.stop(t+.3)}
+$('snd').onclick=()=>{
+ try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
+   for(const[f,v]of[[55,.12],[55.6,.12],[110.4,.05],[164.2,.025]]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(master);o.start()}}
+  on=!on;if(on){ac.resume().catch(()=>{});const pulse=()=>{const t=ac.currentTime+.03;thump(t,.7);thump(t+.24,.45);beat=setTimeout(pulse,1350-still*350)};pulse()}else clearTimeout(beat);
+  master.gain.setTargetAtTime(on?.8:0,ac.currentTime,.4);
+  $('snd').textContent=on?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',on)}catch(e){$('snd').textContent='No sound'}};
+
+// visitors whose device asks for less motion start calm and can switch it on
+if(slow){const m=$('mo'),t=()=>m.textContent=calm?'Play animations':'Stop animations';m.hidden=false;t();
+ m.onclick=()=>{calm=!calm;root.classList.toggle('calm',calm);try{localStorage.setItem('motion',calm?'off':'on')}catch(e){}t();bars();wake()}}
+}
+</script>
+</body>
+</html>
