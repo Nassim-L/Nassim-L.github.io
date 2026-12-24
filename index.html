@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Someone is watching back</title>
 <meta name="claude:search" content="An interactive art website about being watched and the unnamed person behind it, inspired by George Orwell's Nineteen Eighty-Four. A giant engraved eye with a red iris opens in the dark and follows the visitor, a file shows what the page noticed about them, a crowd of eyes hides one that looks away, and a face appears only when they stay still. Black, concrete grey and red. Also: portfolio, generative art, surveillance art.">
+<meta name="description" content="Do not look away.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nassim-l.github.io/">
+<meta property="og:title" content="Someone is watching back">
+<meta property="og:description" content="Do not look away.">
+<meta property="og:image" content="https://nassim-l.github.io/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#0a0a0a;--ash:#c4c3bd;--red:#d8200f}
@@ -27,6 +36,7 @@ button{font:600 16px Archivo,Arial,sans-serif;min-height:44px;cursor:pointer}
 nav{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;padding:10px max(5vw,18px)}
 nav div{display:flex;gap:clamp(14px,3vw,34px)}
 nav a,nav button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:inherit;font-weight:600;text-decoration:none}
+nav a:focus-visible{opacity:1!important}
 nav a:hover,nav button:hover{text-decoration:underline;text-underline-offset:5px}
 #mo{position:absolute;z-index:3;top:60px;right:max(5vw,18px);padding:0 16px;border:0;background:var(--ash);color:var(--ink)}
 #hush{position:absolute;z-index:2;left:18px;right:18px;top:44%;max-width:none;text-align:center;font-size:clamp(20px,2.4vw,30px);opacity:0;pointer-events:none}
@@ -43,7 +53,7 @@ dd{margin:0;font:clamp(30px,3.7vw,50px)/1.15 Anton,Impact,sans-serif;font-varian
 .map{display:flex;flex-direction:column;background:var(--ink);color:var(--ash);min-height:440px}
 .map canvas{flex:1;height:0;min-height:360px}
 .map p{padding:14px 18px;font-size:16px}
-.file+p{margin-top:34px;font-weight:600;font-size:20px;max-width:none}
+.file~p{margin-top:14px;font-weight:600;font-size:20px;max-width:none}.file+p{margin-top:34px}
 
 #crowd{padding-bottom:0}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px 40px;margin-bottom:34px}
@@ -68,6 +78,7 @@ dd{margin:0;font:clamp(30px,3.7vw,50px)/1.15 Anton,Impact,sans-serif;font-varian
 
 footer{background:var(--ink)}
 #shut{height:clamp(240px,46vw,560px)}
+#last{margin-top:16px;font-size:20px}
 .end{padding:0 max(5vw,18px) 34px}
 .links{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0 56px}
 .links a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
@@ -94,27 +105,25 @@ if(slow&&motion!=='on')document.documentElement.classList.add('calm');
  <nav aria-label="Main"><a href="#top">The eye</a><div><a href="#file">You</a><a href="#crowd">Crowd</a><a href="#me">Who</a><button id="snd" type="button" aria-pressed="false">Sound on</button></div></nav>
  <button id="mo" type="button" hidden>Play animations</button>
  <p id="hush" aria-hidden="true"></p>
- <div class="say"><h1>Big Brother is watching you</h1><div><p>Someone built this eye. It was waiting before you came.</p><small>Headline: George Orwell, Nineteen Eighty-Four, 1949</small></div></div>
+ <div class="say"><h1>Big Brother is watching you</h1><div><p id="sub">Someone built this eye. It was waiting before you came.</p><small>Headline: George Orwell, Nineteen Eighty-Four, 1949</small></div></div>
 </header>
 <main>
 <section id="file" class="band ash"><div class="in">
  <div class="file"><div><h2>It has been a moment. There is already a file.</h2>
   <dl>
    <div><dt>Watched for</dt><dd id="d0">0 s</dd></div><div><dt>You arrived at</dt><dd id="d1">now</dd></div>
-   <div><dt>Your window measures</dt><dd id="d2">?</dd></div><div><dt>Your language</dt><dd id="d3">?</dd></div>
+   <div><dt>You have come</dt><dd id="d2">once</dd></div><div><dt>Your language</dt><dd id="d3">?</dd></div>
    <div><dt>Your hand has travelled</dt><dd id="d4">0 cm</dd></div><div><dt>You looked away</dt><dd id="d5">0 times</dd></div>
   </dl></div>
   <div class="map"><canvas id="trail" role="img" aria-label="A live drawing of your movements on this page"></canvas><p>Your portrait, drawn by your own movements on this page. The red dot is you, now.</p></div>
  </div>
- <p>None of this leaves your screen. This page admits what it saw. The others stay quiet.</p>
+ <p id="hour"></p>
+ <p>None of this leaves your device. This page admits what it saw. The others stay quiet.</p>
 </div></section>
 
 <section id="crowd" class="band"><div class="in head"><h2>Everyone is looking. One is not.</h2><p>Somewhere in the crowd, one eye refuses to follow. Touch it.</p></div></section>
 <canvas id="eyes" role="img" aria-label="A crowd of eyes all following you, except one"></canvas>
-<div class="found"><p id="msg" aria-live="polite">It is in there somewhere, looking at something else.</p><button id="show" type="button">Show me</button></div>
-
-<section id="me" class="band ash"><div class="in two"><h2>Art is not just painting. Sometimes it waits for you.</h2>
- <div><p>Nobody saw a brush. Nobody heard a sound. There was only a screen, lit late at night, and someone behind it writing line after line until the dark opened its eye.</p><p>A painting stays on its wall. This one noticed you arrive. It counted the seconds. It learned how your hand moves.</p><p>They say the one who made it is still in here, somewhere in the crowd, looking the other way.</p></div></div></section>
+<div class="found"><p id="msg" aria-live="polite">It is in there somewhere, looking at something else.</p><button id="show" type="button" hidden>I give up</button></div>
 
 <section id="lines" class="band"><div class="in">
  <p class="big">They can record where you look. Never what you see.</p>
@@ -123,9 +132,12 @@ if(slow&&motion!=='on')document.documentElement.classList.add('calm');
 </div></section>
 
 <section id="still"><canvas id="face" role="img" aria-label="A face made of lines that becomes clear when you stay still"></canvas><div><h2>Stay still and it finds you</h2><p>Move, and you are only noise.</p></div></section>
+
+<section id="me" class="band ash"><div class="in two"><h2>Art is not just painting. Sometimes it waits for you.</h2>
+ <div><p>Nobody saw a brush. Nobody heard a sound. There was only a screen, lit late at night, and someone behind it writing line after line until the dark opened its eye.</p><p>A painting stays on its wall. This one noticed you arrive. It counted the seconds. It learned how your hand moves.</p><p>They say the one who made it is still in here, somewhere in the crowd, looking the other way.</p></div></div></section>
 </main>
 <footer id="links"><canvas id="shut" role="img" aria-label="The eye closing"></canvas>
- <div class="end in"><h2>It ends when you stop looking</h2><div class="links" id="soc"></div>
+ <div class="end in"><h2>It ends when you stop looking</h2><p id="last"></p><div class="links" id="soc"></div>
  <div class="fine"><span>Signed in the dark, Nassim</span><span>Inspired by George Orwell</span></div></div></footer>
 
 <script>
@@ -146,19 +158,25 @@ $('soc').innerHTML=got.length?got.map(([n,u])=>`<a href="${u}">${n}</a>`).join('
 // ---- what the page notices (kept in memory only) ----
 const born=performance.now(),pts=[];let mx=innerWidth*.5,my=innerHeight*.45,moved=-9e9,dist=0,away=0,ls=scrollY,still=0,t0=born;
 $('d1').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-$('d3').textContent=(navigator.language||'unknown').toUpperCase();
-const size=()=>$('d2').textContent=innerWidth+' × '+innerHeight;size();
+let lang=navigator.language||'unknown';try{lang=new Intl.DisplayNames(['en'],{type:'language'}).of(lang.split('-')[0])}catch(e){}
+$('d3').textContent=lang;
+// visits are counted in this browser only; a reload within 10 minutes is the same visit
+let visits=1;try{const v=JSON.parse(localStorage.getItem('visits')||'null'),n=Date.now();visits=v?v.n+(n-v.t>6e5?1:0):1;localStorage.setItem('visits',JSON.stringify({n:visits,t:n}))}catch(e){}
+$('d2').textContent=visits===1?'once':visits===2?'twice':visits+' times';
+if(visits>1)$('sub').textContent='You came back. The eye never closed.';
+const hr=new Date().getHours();
+$('hour').textContent=hr<5?'The hour says you could not sleep.':hr<9?'You came here before the day could reach you.':hr<18?'There was something else you should be doing.':hr<22?'The day is over. You chose to spend some of the evening here.':'It is late. This is when people stop pretending.';
 function note(){pts.push([clamp(mx/innerWidth),clamp((my+scrollY)/root.scrollHeight)]);if(pts.length>1400)pts.splice(0,200)}
 function at(x,y){dist+=Math.min(400,Math.hypot(x-mx,y-my));mx=x;my=y;moved=performance.now();note();if(calm)draw()}
 addEventListener('pointermove',e=>at(e.clientX,e.clientY),{passive:true});
 addEventListener('pointerdown',e=>at(e.clientX,e.clientY),{passive:true});
 addEventListener('touchmove',e=>at(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){away++;if(ac)ac.suspend()}else if(ac&&on)ac.resume()});
-function facts(){const s=(performance.now()-born)/1000|0;$('d0').textContent=s<60?s+' s':(s/60|0)+' min '+s%60+' s';const c=dist/37.8;$('d4').textContent=c<100?Math.round(c)+' cm':(c/100).toFixed(1)+' m';$('d5').textContent=away+(away===1?' time':' times')}
-setInterval(facts,500);
+document.addEventListener('visibilitychange',()=>{document.title=document.hidden?'It is still open':'Someone is watching back';if(document.hidden){away++;if(ac)ac.suspend()}else if(ac&&on)ac.resume()});
+function facts(){const s=(performance.now()-born)/1000|0;$('d0').textContent=s<60?s+' s':(s/60|0)+' min '+s%60+' s';const c=dist/37.8;$('d4').textContent=c<100?Math.round(c)+' cm':(c/100).toFixed(1)+' m';$('last').textContent=`You gave it ${$('d0').textContent}. `+(away?'You looked away, and still you returned.':'You never looked away.')+(told?' You know which eye is not like the others.':' One eye in the crowd is still unfound.');$('d5').textContent=away+(away===1?' time':' times')}
+setInterval(facts,500);setTimeout(facts);
 
 // ---- the gaze: follows you, wanders when you go quiet ----
-let gx=0,gy=0,tx=0,ty=0,next=0,blink=0,nb=12000,lg=0;
+const menu=document.querySelectorAll('nav a');let gx=0,gy=0,tx=0,ty=0,next=0,blink=0,nb=12000,lg=0;
 function gaze(now){
  const idle=now-moved,dt=lg?Math.min(30,(now-lg)/16.7):1;lg=now;
  if(idle>3500){if(now>next){next=now+R(900,2600);tx=R(-.8,.8);ty=R(-.5,.6)}}
@@ -205,7 +223,7 @@ function lid(now){
  const b=(now-blink)/230;if(blink&&b<1)o*=Math.abs(b*2-1);return o}
 
 // ---- crowd ----
-let odd=[.62,.4],told=false,cells=[];
+let miss=0,odd=[.62,.4],told=false,cells=[];
 function drawCrowd(c,w,h,now,d){
  c.fillStyle=INK;c.fillRect(0,0,w,h);const s=clamp(w/11,62*d,112*d),nx=Math.ceil(w/s),ny=Math.ceil(h/(s*.62)),box=$('eyes').getBoundingClientRect(),px=(mx-box.left)*d,py=(my-box.top)*d;
  const oi=Math.min(nx-2,odd[0]*nx|0),oj=Math.min(ny-2,odd[1]*ny|0);cells=[oi,oj,s/d,nx,ny];const sx=(w-nx*s)/2;cells.push(sx/d);
@@ -218,9 +236,9 @@ function drawCrowd(c,w,h,now,d){
   c.fillStyle=me&&told?RED:INK;c.beginPath();c.arc(ex,ey,a*.33,0,7);c.fill();c.fillStyle=me&&told?INK:ASH;c.beginPath();c.arc(me&&told?ex:ex-a*.1,me&&told?ey:ey-a*.1,a*(me&&told?.15:.06),0,7);c.fill();c.restore();
   if(me&&told){c.strokeStyle=RED;c.lineWidth=2.5*d;c.strokeRect(x-s*.48,y-s*.3,s*.96,s*.6)}
  }}
-function reveal(m){told=true;$('msg').textContent=m;$('show').textContent='Hide it again';draw()}
-$('eyes').addEventListener('click',e=>{const b=$('eyes').getBoundingClientRect(),i=Math.floor((e.clientX-b.left-cells[5])/cells[2]),j=Math.floor((e.clientY-b.top)/(cells[2]*.62));if(told)return;if(i===cells[0]&&j===cells[1])reveal('You found the one who made this. Now it knows you too.');else $('msg').textContent='No. That one is watching you.'});
-$('show').onclick=()=>{if(told){told=false;odd=[R(.1,.9),R(.12,.85)];$('msg').textContent='It moved. Find it again.';$('show').textContent='Show me';draw()}else reveal('There. The one who made this.')};
+function reveal(m){told=true;$('msg').textContent=m;$('show').hidden=false;$('show').textContent='Hide it again';draw()}
+$('eyes').addEventListener('click',e=>{const b=$('eyes').getBoundingClientRect(),i=Math.floor((e.clientX-b.left-cells[5])/cells[2]),j=Math.floor((e.clientY-b.top)/(cells[2]*.62));if(told)return;if(i===cells[0]&&j===cells[1])reveal('You found the one who made this. Now it knows you too.');else{miss++;$('msg').textContent=['No. That one is watching you.','Not that one either. It saw your hand coming.','Look for the one that turns away when you come close.'][Math.min(2,miss-1)];if(miss>2)$('show').hidden=false}});
+$('show').onclick=()=>{if(told){told=false;odd=[R(.1,.9),R(.12,.85)];$('msg').textContent='It moved. Find it again.';$('show').textContent='I give up';draw()}else reveal('There. The one who made this.')};
 
 // ---- trail ----
 function drawTrail(c,w,h,d){
@@ -263,7 +281,7 @@ const vis=new Set(),fits={};
 function ctx(id){const e=$(id),d=Math.min(devicePixelRatio||1,id==='face'?1.5:2),w=Math.round(e.clientWidth*d),h=Math.round(e.clientHeight*d);if(e.width!==w||e.height!==h){e.width=w;e.height=h}return[e.getContext('2d'),w,h,d]}
 function draw(now=performance.now()){
  gaze(now);
- if(vis.has('eye')){const f=calm?1:ease(clamp((now-t0-7300)/1300)),y=document.querySelector('.say').style;y.opacity=f;const u=(now-t0)/1000,n=u<2.7?0:1,z=(u-.4-n*2.5)/2.3,H=$('hush');H.textContent=['Someone is here.','Do not look away.'][n];H.style.opacity=calm||z<0||z>1?0:Math.sin(z*Math.PI);y.transform=`translateY(${(1-f)*24}px)`;const[c,w,h]=ctx('eye');drawEye(c,w,h,lid(now),h*(w>h?.41:.36),Math.min(w*.46,h*.66))}
+ if(vis.has('eye')){const f=calm?1:ease(clamp((now-t0-7300)/1300)),y=document.querySelector('.say').style;y.opacity=f;for(const l of menu)l.style.opacity=f;const u=(now-t0)/1000,n=u<2.7?0:1,z=(u-.4-n*2.5)/2.3,H=$('hush');H.textContent=(visits>1?['You came back.','It knew you would.']:['Someone is here.','Do not look away.'])[n];H.style.opacity=calm||z<0||z>1?0:Math.sin(z*Math.PI);y.transform=`translateY(${(1-f)*24}px)`;const[c,w,h]=ctx('eye');drawEye(c,w,h,lid(now),h*(w>h?.41:.36),Math.min(w*.46,h*.66))}
  if(vis.has('trail')){const[c,w,h,d]=ctx('trail');drawTrail(c,w,h,d)}
  if(vis.has('eyes')){const[c,w,h,d]=ctx('eyes');drawCrowd(c,w,h,now,d)}
  if(vis.has('face')){const[c,w,h,d]=ctx('face');drawFace(c,w,h,now,d)}
@@ -271,6 +289,7 @@ function draw(now=performance.now()){
 }
 let looping=false;
 function loop(n){if(calm||!vis.size){looping=false;return}draw(n);requestAnimationFrame(loop)}
+setTimeout(()=>$('show').hidden=false,9e4);
 function wake(){if(calm)draw();else if(!looping){looping=true;requestAnimationFrame(loop)}}
 const seer=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?vis.add(e.target.id):vis.delete(e.target.id);wake()});
 for(const i of['eye','trail','eyes','face','shut'])seer.observe($(i));
@@ -280,7 +299,7 @@ const said=[...document.querySelectorAll('#lines .big')];
 said.forEach(p=>p.innerHTML=p.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' '));
 function bars(){for(const p of said){const b=p.getBoundingClientRect(),n=p.children.length,k=calm?1:clamp((innerHeight*.86-b.top)/(innerHeight*.5));[...p.children].forEach((s,i)=>s.style.setProperty('--hide',(1-clamp(k*(n+2)-i-.5)).toFixed(3)))}}
 addEventListener('scroll',()=>{dist+=Math.min(600,Math.abs(scrollY-ls));ls=scrollY;moved=performance.now();note();bars();if(calm)draw()},{passive:true});
-addEventListener('resize',()=>{size();bars();wake()});bars();
+addEventListener('resize',()=>{bars();wake()});bars();
 
 // ---- sound: a low hum and a heartbeat ----
 let ac=null,on=false,beat=0,master;
