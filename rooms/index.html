@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six Rooms</title>
+<meta name="description" content="Six rooms. One eye is watching in each. Shut them all.">
+<meta name="claude:search" content="An interactive art website inspired by George Orwell's Nineteen Eighty-Four, drawn as animated cut paper: a secret diary, the Ministry of Truth, Newspeak, the glass paperweight, two plus two, Room 101 and the inside of the mind. Find and shut the watching eye in every room to unlock the last one.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nassim-l.github.io/rooms/">
+<meta property="og:title" content="Six Rooms">
+<meta property="og:description" content="Six rooms. One eye is watching in each. Shut them all.">
+<meta property="og:image" content="https://nassim-l.github.io/rooms/preview.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#170f12">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Londrina+Solid:wght@400;900&display=swap">
+<style>
+:root{--ink:#f4e8d6;--ground:#170f12;--pop:#e5352b;--shelf:clamp(66px,11svh,92px);--side:clamp(20px,5vw,84px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html{background:#170f12}
+body{color:var(--ink);font:500 clamp(17px,min(1.1vw + 7px,2.6svh),22px)/1.4 "Alegreya Sans",Candara,sans-serif;-webkit-tap-highlight-color:transparent}
+#paper{position:fixed;inset:0;width:100%;height:100%}
+#grain{position:fixed;inset:0;pointer-events:none}
+button,a{font:700 1em/1.1 "Alegreya Sans",Candara,sans-serif;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+p{margin:0}
+
+header{position:fixed;z-index:3;top:0;left:0;right:0;height:60px;padding:0 var(--side);display:flex;align-items:center;gap:22px}
+header button{border:0;background:none;padding:0;min-height:44px;white-space:nowrap}
+header button:hover{text-decoration:underline;text-underline-offset:5px}
+#home{margin-right:auto}
+
+main{position:fixed;inset:60px 0 var(--shelf);padding:0 var(--side);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:clamp(20px,4vw,64px);align-items:center;pointer-events:none}
+#art{height:100%;order:2}
+#text{pointer-events:auto;padding-bottom:12px}
+#quote{margin:0;font:400 clamp(36px,min(6vw,12svh),116px)/1.02 "Londrina Solid",Impact,sans-serif;text-wrap:balance}
+#quote.long{font-size:clamp(31px,min(4.5vw,8.6svh),80px)}
+#quote span{display:inline-block}
+.move #quote span{animation:drop .55s calc(var(--i)*45ms) cubic-bezier(.2,1.3,.4,1) backwards}
+.move .late{animation:fade .6s .45s backwards}
+@keyframes drop{from{opacity:0;transform:translateY(.5em) rotate(-5deg)}}
+@keyframes fade{from{opacity:0}}
+#from{margin-top:.9em;font-weight:700}
+#from i{font-weight:500}
+#mean{margin-top:.55em;max-width:38ch;text-wrap:pretty}
+#acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(14px,3svh,30px)}
+#acts button,#acts a{min-height:52px;padding:0 24px;display:inline-flex;align-items:center;border:2px solid var(--ink);background:none;color:var(--ink);text-decoration:none;transition:transform .15s}
+#acts .main{background:var(--ink);color:var(--ground)}
+#acts button:hover,#acts a:hover{transform:translateY(-3px)}
+#say{margin-top:.8em;min-height:1.4em;font-weight:700}
+#say:empty{display:none}#sign{margin-top:1.4em}
+
+/* the closed eye: a real button that sits on the drawing */
+#eye{position:fixed;z-index:2;left:0;top:0;width:64px;height:64px;margin:-32px;border:0;border-radius:50%;background:none;padding:0}
+#eye[hidden]{display:none}
+#eye.hint{box-shadow:0 0 0 5px #fff,0 0 0 10px #170f12}
+.move #eye.hint{animation:ring 1s infinite alternate ease-in-out}
+@keyframes ring{to{box-shadow:0 0 0 9px #fff,0 0 0 20px #170f12}}
+
+/* the shelf */
+nav{position:fixed;z-index:3;left:0;right:0;bottom:0;height:var(--shelf);display:flex;align-items:flex-end;gap:4px;padding:0 var(--side);background:#170f12}
+nav button{flex:1 1 0;height:calc(100% - 14px - var(--h));border:0;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--c);color:var(--k);font-size:clamp(15px,1.22vw,19px);text-align:left;transition:height .35s cubic-bezier(.2,1.3,.4,1)}
+nav button:hover{height:calc(100% - 4px)}
+nav [aria-current]{height:calc(100% + 1px)}
+nav svg{width:30px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+nav .s,nav .shut .o{display:none}nav .shut .s{display:inline}
+nav :focus-visible{outline-color:#f4e8d6;outline-offset:-5px}
+
+@media(max-width:1000px){nav span{display:none}}
+@media(orientation:portrait){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:8px}
+ #art{order:0}
+ #quote{font-size:clamp(32px,min(12.4vw,7svh),92px)}
+ #quote.long{font-size:clamp(27px,min(9.4vw,5svh),68px)}
+ #text{max-width:620px}#home{overflow:hidden;text-overflow:ellipsis}
+ #acts button,#acts a{flex:1 1 auto;justify-content:center;padding:0 14px}
+ nav{gap:3px}nav button{padding:0}
+ header{gap:14px}header button{font-size:15px}
+}
+@media(max-height:480px){header{height:46px}main{top:46px}#mean{display:none}#acts button,#acts a{min-height:44px}:root{--shelf:50px}#quote.long{font-size:7.4svh}#sign{margin-top:.7em}#acts{margin-top:10px}}
+</style>
+</head>
+<body>
+<canvas id="paper" aria-hidden="true"></canvas><div id="grain" aria-hidden="true"></div>
+<header><button id="home" type="button">Someone is watching back</button><button id="motion" type="button"></button><button id="sound" type="button" aria-pressed="false">Sound: off</button></header>
+<main>
+ <div id="art"></div>
+ <div id="text"><blockquote id="quote"></blockquote><p id="from"></p><p id="mean"></p><p id="say" role="status"></p><div id="acts"></div><p id="sign" hidden>Signed in the dark, Nassim</p></div>
+</main>
+<button id="eye" type="button" aria-label="The watching eye. Shut it" hidden></button>
+<nav id="shelf" aria-label="Rooms"></nav>
+
+<script>
+{
+// ---------- EDIT ME: put your links between the quotes ----------
+const LINKS=[
+ ['Instagram',''],
+ ['TikTok',''],
+ ['GitHub',''],
+];
+// ----------------------------------------------------------------
+const $=i=>document.getElementById(i),root=document.documentElement,TAU=Math.PI*2;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>x*x*(3-2*x),bump=(x,s)=>Math.exp(-x*x/(s*s));
+const INK='#170f12',BONE='#f4e8d6',RED='#e5352b';
+
+const BOOKS=[
+ {spine:'The diary',ground:'#f0bd2d',ink:INK,quote:'Thoughtcrime.',from:'part one, chapter one',
+  mean:'Winston hides in a corner of his own room to write in a blank book. Where he lives, a private thought is already a crime.'},
+ {spine:'The Ministry',ground:'#b9320f',ink:BONE,quote:'War is peace. Freedom is slavery. Ignorance is strength.',from:'part one, chapter one',long:1,
+  mean:'Three lies, painted on a white pyramid. Repeat a lie every day and one morning nobody remembers it was a lie.'},
+ {spine:'Newspeak',ground:'#0c5b57',ink:'#ffeccb',quote:'Doubleplusgood.',from:'part one, chapter five',
+  mean:'Every year they cut more words from the dictionary. Once the word for freedom is gone, who can ask for it?'},
+ {spine:'The paperweight',ground:'#3c2182',ink:'#ffdccb',quote:'We are the dead.',from:'part two, chapter three',
+  mean:'Two lovers, one rented room, a small world inside a piece of glass. They always knew that it would break.'},
+ {spine:'Two and two',ground:'#1740c4',ink:'#fdf3c9',quote:'Two and two make five.',from:'part three, chapter four',
+  mean:'He holds up four fingers and asks how many there are. The question was never about counting.'},
+ {spine:'Room 101',ground:'#10271f',ink:'#e9f5c4',quote:'Room 101.',from:'part three, chapter five',
+  mean:'Behind this door waits the thing you fear most. They know what it is. They have been listening for years.'},
+ {spine:'The last room',ground:'#c21f1a',ink:BONE,long:1,quote:'Nothing was your own except the few cubic centimetres inside your skull.',from:'part one, chapter two',
+  mean:'No eye ever found this room. Art is not just painting. Sometimes it is the only place left to hide.'},
+];
+const LAST=6,COVER={ground:INK,ink:BONE};
+let found=new Set();try{found=new Set(JSON.parse(localStorage.getItem('rooms')||'[]'))}catch(e){}
+let cur=-1,prev=-1,turned=-9e9,origin=[0,0],openAt={},calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const slow=calm; // the visitor's device asks for less motion
+
+// ================= paper: every shape is cut by hand =================
+const cv=$('paper'),c=cv.getContext('2d');
+let W=0,H=0,T=0,sid=0,cutN=0,gx=0,gy=0,mx=0,my=0,eyePos=null;
+const hash=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+function trace(p,j){c.beginPath();const k=sid*31+cutN*977;p.forEach(([x,y],i)=>c.lineTo(x+(hash(k+i*2)-.5)*j,y+(hash(k+i*2+1)-.5)*j));c.closePath();sid++}
+function cut(p,col,sh=.02,j=.009){const id=sid;if(sh){c.save();c.translate(sh*.6,sh);trace(p,j);c.fillStyle='rgba(10,4,8,.32)';c.fill();c.restore();sid=id}trace(p,j);c.fillStyle=col;c.fill()}
+const ring=(x,y,r,n=24,ry=r,a0=0)=>Array.from({length:n},(_,i)=>[x+Math.cos(a0+i/n*TAU)*r,y+Math.sin(a0+i/n*TAU)*ry]);
+const disc=(x,y,r,col,sh,n,ry,a)=>cut(ring(x,y,r,n,ry,a),col,sh);
+const box=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const bar=(x,y,X,Y,w,W2=w)=>{const l=Math.hypot(X-x,Y-y)||1,a=(y-Y)/l/2,b=(X-x)/l/2;return[[x+a*w,y+b*w],[X+a*W2,Y+b*W2],[X-a*W2,Y-b*W2],[x-a*w,y-b*w]]};
+const flip=p=>p.map(([x,y])=>[-x,y]);
+function at(x,y,f,a=0,s=1){c.save();c.translate(x,y);if(a)c.rotate(a);if(s!==1)c.scale(s,s);f();c.restore()}
+// an eye; o is how far it is open
+function eye(x,y,s,o,{lid,white=BONE,iris=RED,line=INK,sh=.02}={}){
+ at(x,y,()=>{
+  const al=(up,dn)=>{const p=[];for(let i=0;i<=12;i++){const u=-1+i/6;p.push([u,-Math.pow(1-u*u,.8)*up])}for(let i=11;i>0;i--){const u=-1+i/6;p.push([u,Math.pow(1-u*u,.8)*dn])}return p};
+  if(lid)cut(al(.72,.62),lid,sh/s,.03);
+  if(o>.04){cut(al(.62*o,.52*o),white,0,.02);c.save();trace(al(.62*o,.52*o),0);c.clip();
+   const X=calm?0:clamp(gx-x*.4,-1,1)*.36,Y=calm?0:clamp(gy-y*.4,-1,1)*.16;disc(X,Y,.46,iris,0,18);disc(X,Y,.22,line,0,12);disc(X-.13,Y-.15,.08,white,0,8);c.restore()}
+  if(o<.14){const k=1,p=[];for(let i=0;i<=12;i++){const u=-1+i/6;p.push([u,.3*Math.pow(1-u*u,.8)*k+.02])}for(let i=12;i>=0;i--){const u=-1+i/6;p.push([u,(.3*k-.1)*Math.pow(1-u*u,.8)-.02])}cut(p,line,0,.02);
+   for(let i=-3;i<=3;i++){const u=i*.25,y0=.28*k*Math.pow(1-u*u,.8);cut(bar(u,y0,u*1.2,y0+.24*k,.07,.02),line,0,.01)}}
+ },0,s)}
+// the watching eye of a room: it follows you until it is touched
+function hidden(i,x,y,s,opt){
+ const a=openAt[i],t=T-(a??0);let o=found.has(i)?(a===undefined||calm?0:Math.max(0,1-t*3.4)):calm?1:clamp(1-1.4*bump(((T+i*1.3)%4.6)-2.4,.13),.0,1);
+ eye(x,y,s,o,opt);const m=c.getTransform(),d=cv.width/W;eyePos=[(m.a*x+m.c*y+m.e)/d,(m.b*x+m.d*y+m.f)/d,Math.hypot(m.a,m.b)*s/d]}
+const word=(t,x,y,z,col)=>{c.save();c.translate(x,y);c.scale(z/100,z/100);c.font='400 100px "Londrina Solid",Impact,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(t,0,4);c.restore()};
+const layer=(k,f)=>at(calm?0:gx*k,calm?0:gy*k,f);
+
+// ================= the covers. Units: the picture fits in -1..1 =================
+const HEAD=[[.4,2],[.38,.6],[.6,.26],[.68,-.12],[.62,-.46],[.42,-.76],[.1,-.93],[-.22,-.91],[-.47,-.74],[-.59,-.44],[-.57,-.2],[-.74,.1],[-.72,.16],[-.58,.2],[-.63,.31],[-.55,.37],[-.6,.46],[-.52,.55],[-.5,.7],[-.36,.78],[-.14,.72],[-.12,2]];
+const DRAW=[
+ // the diary: he writes where the screen cannot see
+ b=>{layer(-.03,()=>{for(let x=Math.floor(b.l/.34)*.34;x<b.r;x+=.34){c.fillStyle='#e8b01f';c.fillRect(x,b.t,.17,b.b-b.t)}});
+  layer(.0,()=>{cut([[.42,-.64],[b.r+.2,b.b],[b.l-.2,b.b],[-.5,.1]],'#f7d25a',0);
+   cut(box(.1,-1,.88,.62),INK,.05);cut(box(.17,-.94,.74,.5),'#3f6f78',0);for(let i=0;i<5;i++){c.fillStyle='rgba(10,20,30,.22)';c.fillRect(.17,-.94+((i*.1+(calm?0:T*.05))%.5),.74,.035)}
+   hidden(0,.54,-.69,.24,{white:'#d9f2e6',iris:RED,sh:0})});
+  layer(.02,()=>{cut([[b.l-.2,.66],[b.r+.2,.46],[b.r+.2,b.b+.2],[b.l-.2,b.b+.2]],'#d58a1d',.05);cut([[b.l-.2,.66],[b.r+.2,.46],[b.r+.2,.49],[b.l-.2,.69]],'#a8620f',0)});
+  layer(.04,()=>at(-.12,.34,()=>{cut([[-.8,-.44],[0,-.36],[.8,-.44],[.84,.48],[0,.54],[-.84,.48]],'#7d1b1b',.05);cut([[-.75,-.47],[-.36,-.5],[0,-.4],[0,.47],[-.38,.38],[-.78,.42]],'#fff4dc',.02);cut([[.75,-.47],[.36,-.5],[0,-.4],[0,.47],[.38,.38],[.78,.42]],'#f3e3c2',0);cut(bar(0,-.4,0,.47,.018),'#c9b48d',0);
+   const q=calm?6.2:(T*1.1)%9,line=(k,x,y,w)=>{const p=clamp(q-k);if(p>0){const n=5,P=[];for(let i=0;i<=n;i++)P.push([x+w*p*i/n,y+(i%2?.012:-.008)]);for(let i=n;i>=0;i--)P.push([x+w*p*i/n,y+(i%2?.012:-.008)+.022]);cut(P,INK,0,.004)}};
+   for(let i=0;i<4;i++)line(i,-.66,-.3+i*.17,i===3?.34:.54);for(let i=0;i<3;i++)line(4+i,.12,-.3+i*.17,i===2?.36:.52);
+   const k=Math.min(6.99,q),n=Math.floor(k),f=k-n,R=n>3,px=(R?.12:-.66)+(R?(n===6?.36:.52):(n===3?.34:.54))*f,py=-.3+(R?n-4:n)*.17+(calm?0:Math.sin(T*22)*.01);
+   disc(.5,.2,.055,INK,0,9);disc(.58,.26,.02,INK,0,6);
+   at(px,py,()=>{cut([[0,0],[.05,-.09],[.09,-.05]],'#d9d2c4',.01);cut(bar(.07,-.07,.42,-.5,.055),RED,.03);cut(bar(.2,-.23,.24,-.28,.062),'#f0bd2d',0)})},-.07))},
+ // the Ministry of Truth: a white pyramid over a small crowd
+ b=>{layer(-.04,()=>{const a=calm?.3:T*.35;for(const[x,q]of[[-.7,Math.sin(a)*.4-.2],[.15,Math.sin(a*1.3+2)*.5],[.9,Math.sin(a*.8+4)*.4+.2]]){c.beginPath();c.moveTo(x-.03,1);c.lineTo(x+Math.sin(q-.09)*5,1-Math.cos(q-.09)*5);c.lineTo(x+Math.sin(q+.09)*5,1-Math.cos(q+.09)*5);c.lineTo(x+.03,1);c.fillStyle='rgba(255,196,96,.2)';c.fill()}});
+  layer(-.02,()=>{for(let i=0;i<16;i++){const x=b.l+(b.r-b.l)*i/15,h=.2+hash(i*7)*.42;cut(box(x-.14,.86-h,.28,2),i%2?'#8f240a':'#9e2a0c',0)}});
+  layer(.0,()=>{const L=5;for(let i=0;i<L;i++){const y=.82-(i+1)*.35,w=(1-i/L)*.92,w2=w-.075;cut([[-w,y+.35],[-w2,y],[w2,y],[w,y+.35]],'#fbf1de',.03);cut([[w*.3,y+.35],[w2*.3,y],[w2,y],[w,y+.35]],'#e0cfb2',0);cut(bar(-w2,y+.012,w2,y+.012,.026),INK,0);
+    const n=Math.round(w*8);for(let k=0;k<n;k++){const x=-w2+.07+(k+.5)*(2*w2-.14)/n;if(i===2&&k===1)continue;cut(box(x-.028,y+.12,.056,.13),hash(k*3+i*11+Math.floor(calm?0:T*.4+hash(k+i)))>.72?'#ffc23d':INK,0,.004)}
+    if(i===2)hidden(1,-w2+.07+1.5*(2*w2-.14)/n,y+.185,.095,{line:INK,sh:0})}});
+  layer(.02,()=>{const s=calm?0:Math.sin(T*1.5)*.02;for(const x of[-.62,.62]){cut(bar(x,-.36,x,.86,.022),INK,.02);cut([[x,-.34],[x+.3,-.32+s],[x+.27,-.2-s],[x+.31,-.06+s],[x,-.08]],RED,.02);eye(x+.14,-.2,.075,1,{white:BONE,iris:INK,line:BONE,sh:0})}});
+  layer(.05,()=>{cut(box(b.l-.2,.84,b.r-b.l+.4,9),INK,.03);const n=Math.ceil((b.r-b.l)/.15)+2,m=calm?0:(T*.16)%.15;for(let i=0;i<n;i++){const x=b.l-.15+i*.15+m,h=calm?0:Math.abs(Math.sin(T*5+i%2*1.57))*.016;disc(x,.77-h,.034,INK,0,8);cut([[x-.055,.95],[x-.05,.82-h],[x+.05,.82-h],[x+.055,.95]],INK,0)}})},
+ // Newspeak: the scissors never stop
+ b=>{const W0=['free','why','love','bad','truth','I','great','warm','maybe','no','art','doubt'],n=12;
+  layer(-.05,()=>{for(let i=0;i<9;i++){const y=b.t+(b.b-b.t)*(i+.5)/9;for(let k=0;k<16;k++){const x=b.l+(b.r-b.l)*(k+hash(i))/16;c.fillStyle='#0f6863';c.fillRect(x,y,.05+hash(k+i*9)*.16,.035)}}});
+  const op=calm?.32:.08+.34*(.5+.5*Math.sin(T*3.4)),snip=op<.2;
+  for(let i=0;i<n;i++){const q=calm?hash(i):((T*(.09+hash(i)*.05)+hash(i*7))%1),x=-1.05+hash(i*3+1)*2.1,y=-1.04+q*2.04,w=.09+W0[i].length*.052,a=(hash(i*5)-.5)*.8+(calm?0:Math.sin(T*1.3+i)*.25);
+   c.globalAlpha=clamp(Math.min(q,1-q)*9);layer(.02+.04*hash(i),()=>at(x,y,()=>{if(q>.52){at(-w*.62-(q-.52)*.3,0,()=>{cut([[-w*.45,-.085],[w*.42,-.085],[w*.34,-.02],[w*.46,.03],[w*.36,.085],[-w*.45,.085]],'#fff1d6',.02);cut(bar(-w*.3,0,w*.2,0,.03),'#8a7a5c',0)},-.3);at(w*.62+(q-.52)*.3,.05,()=>{cut([[-w*.4,-.085],[w*.45,-.085],[w*.45,.085],[-w*.44,.085],[-w*.34,.03],[-w*.46,-.02]],'#fff1d6',.02);cut(bar(-w*.2,0,w*.3,0,.03),'#8a7a5c',0)},.4)}else{cut(box(-w,-.095,w*2,.19),'#fff1d6',.025);word(W0[i],0,0,.17,INK)}},a));c.globalAlpha=1}
+  layer(.05,()=>at(.02,.04,()=>{const blade=(m,f)=>at(0,0,()=>{cut([[-.05,.1],[-.055,-.3],[.02,-1.02],[.075,-.3],[.05,.1]].map(([x,y])=>[x*m,y]),m>0?'#f4e8d6':'#d5c7ae',.035);cut(bar(0,.05,.17*m,.42,.09,.07),INK,.02);disc(.25*m,.62,.25,INK,.04,18);disc(.25*m,.62,.165,f?'#ff8a4a':'#0c5b57',0,16);if(f)hidden(2,.25*m,.62,.135,{lid:'#ff8a4a',iris:'#0c5b57',sh:0})},m*op);
+   blade(-1,0);blade(1,1);disc(0,.06,.05,'#ff8a4a',.01,10)},snip?.33:.35))},
+ // the paperweight: a room behind glass, and a picture on the wall that listens
+ b=>{layer(-.03,()=>{for(let y=Math.floor(b.t/.3);y*.3<b.b;y++)for(let x=Math.floor(b.l/.3);x*.3<b.r;x++){const X=x*.3+(y&1?.15:0),Y=y*.3;cut([[X,Y-.05],[X+.035,Y],[X,Y+.05],[X-.035,Y]],'#4a2b9c',0)}});
+  layer(-.01,()=>at(-.66,-.62,()=>{cut(bar(0,-.36,-.16,-.2,.012),'#ffdccb',0);cut(bar(0,-.36,.16,-.2,.012),'#ffdccb',0);cut(box(-.27,-.22,.54,.46),'#e79a2f',.04);cut(box(-.21,-.16,.42,.34),'#8fc7c0',0);cut([[-.21,.18],[-.21,.02],[-.08,-.08],[.02,.02],[.12,-.05],[.21,.04],[.21,.18]],'#3a7a6a',0);hidden(3,0,.0,.125,{iris:RED,lid:'#5a9c92',sh:0})},calm?-.07:-.07+Math.sin(T*.9)*.03));
+  layer(.02,()=>{cut([[b.l-.2,.72],[b.r+.2,.66],[b.r+.2,b.b+.2],[b.l-.2,b.b+.2]],'#22104f',.05);disc(.12,.78,.74,'#170a38',0,26,.12)});
+  layer(.04,()=>at(.12,.08,()=>{disc(0,0,.74,'#7fb7e6',.05,34);disc(0,0,.68,'#a8d4f2',0,34);c.save();trace(ring(0,0,.68,34),0);c.clip();disc(0,.62,.62,'#6aa3d8',0,24,.3);
+   const w=calm?0:T*.5;const br=(x,y,l,a,d,wd)=>{const A=a+(calm?0:Math.sin(w*2+d)*.05),X=x+Math.sin(A)*l,Y=y-Math.cos(A)*l;cut(bar(x,y,X,Y,wd,wd*.7),d%2?'#ff5a6e':'#ff7a84',0);if(d<4){br(X,Y,l*.74,a-.52,d+1,wd*.7);br(X,Y,l*.7,a+.48,d+1,wd*.7)}else disc(X,Y,wd*.62,'#ffb3a8',0,7)};br(0,.5,.28,0,0,.1);
+   for(const s of[-1,1])at(s*.075,.44,()=>{disc(0,-.2,.05,INK,0,10);cut([[-.055,.12],[-.05,-.13],[.05,-.13],[.055,.12]],INK,0);cut(bar(s*-.03,-.1,s*-.09,.01,.03),INK,0)},s*-.09);
+   for(let i=0;i<9;i++){const q=calm?hash(i):(T*.07+hash(i))%1;c.globalAlpha=.8*(1-q);disc(-.45+hash(i*3)*.9,.5-q,.016+.014*hash(i),'#fff',0,8)}c.globalAlpha=1;c.restore();
+   c.globalAlpha=.75;cut([[-.5,-.34],[-.34,-.5],[-.14,-.59],[-.2,-.5],[-.36,-.38],[-.45,-.22]],'#fff',0);disc(-.52,-.08,.03,'#fff',0,8);c.globalAlpha=1}))},
+ // two and two: the fifth finger that is not there
+ b=>{layer(-.03,()=>{for(let i=0;i<9;i++){const r=2.6-i*.27;disc(0,.1,r,i%2?'#1b49d8':'#1740c4',0,30)}});
+  const q=calm?1:T%4.4,g=q>2?clamp((q-2)*5)*clamp((4.2-q)*5):0,on=calm?.55:g*(.62+.3*Math.sin(T*31));
+  layer(.03,()=>at(0,.12,()=>{const F=[[-.36,-.1,-.2,.5],[-.13,-.18,-.06,.62],[.11,-.17,.07,.6],[.33,-.07,.2,.48]];
+   const e=b.b>1.5?.84:2;cut([[-.3,.5],[-.34,e],[.0,e+.02],[.33,e-.02],[.3,.5]],INK,.05);cut([[-.35,.62],[-.37,.8],[.35,.8],[.34,.62]],'#fff6e0',.02);
+   for(const[x,y,a,l]of F)at(x,y,()=>{cut([[-.1,.2],[-.105,-l],[-.05,-l-.09],[.05,-l-.09],[.105,-l],[.1,.2]],'#f6c9a3',.03);cut([[-.055,-l+.09],[-.05,-l-.04],[.05,-l-.04],[.055,-l+.09]],'#ffe6d2',0);cut(bar(-.07,-l*.45,.07,-l*.45,.014),'#d3936a',0)},a);
+   if(on>.02){c.globalAlpha=on;at(.5,.2,()=>{cut([[-.1,.2],[-.1,-.36],[-.05,-.45],[.05,-.45],[.1,-.36],[.1,.2]],RED,.0);cut(bar(-.06,-.16,.06,-.16,.014),'#8f1412',0)},.72);c.globalAlpha=1}
+   cut([[-.47,-.1],[-.2,-.26],[.2,-.25],[.44,-.06],[.42,.4],[.28,.64],[-.28,.64],[-.44,.34]],'#f6c9a3',.0);cut([[-.5,.02],[-.38,.0],[.02,.42],[.0,.54],[-.14,.54],[-.44,.32]],'#eab58b',.02);
+   hidden(4,.13,.17,.185,{lid:'#e9b48c',iris:'#1740c4',sh:0})}));
+  layer(.06,()=>{const d=(x,y,col)=>disc(x,y,.085,col,.02,14);d(-.96,-.78,'#ffd23e');d(-.74,-.78,'#ffd23e');d(-.96,-.56,'#ffd23e');d(-.74,-.56,'#ffd23e');if(on>.02){c.globalAlpha=on;d(-.85,-.34,RED);c.globalAlpha=1}})},
+ // Room 101: something is scratching
+ b=>{layer(-.03,()=>{for(let y=Math.floor(b.t/.2);y*.2<b.b;y++)for(let x=Math.floor(b.l/.44);x*.44<b.r;x++){c.fillStyle=hash(x*7+y*13)>.5?'#143026':'#122b22';c.fillRect(x*.44+(y&1?.22:0)+.008,y*.2+.008,.424,.184)}});
+  const fl=calm?1:(hash(Math.floor(T*9))>.12?1:.55);
+  layer(.0,()=>{c.globalAlpha=.16*fl;c.beginPath();c.moveTo(-.5,-1);c.lineTo(.5,-1);c.lineTo(1.5,1.1);c.lineTo(-1.5,1.1);c.fillStyle='#e9f5a4';c.fill();c.globalAlpha=1;cut(box(b.l-.2,.84,b.r-b.l+.4,9),'#0a1812',0);
+   cut(box(-.6,-.86,1.2,1.72),'#07100c',.05);const o=calm?.1:.09+.05*Math.sin(T*.8);cut(box(-.52,-.79,1.04,1.63),'#f4ff9d',0);cut([[-.52+o,-.79],[.52,-.79],[.52,.84],[-.52+o,.84]],'#8f1f16',0);cut([[-.52+o,-.79],[-.46+o,-.79],[-.46+o,.84],[-.52+o,.84]],'#5e120d',0);
+   for(const y of[-.7,.68])for(let i=0;i<6;i++)disc(-.3+o*.6+i*.145,y,.022,'#5e120d',0,7);
+   at(.03,-.36,()=>{cut(box(-.36,-.21,.72,.42),'#f4e8d6',.03);cut(bar(-.24,-.14,-.24,.14,.075),INK,0);cut(bar(.24,-.14,.24,.14,.075),INK,0);disc(0,0,.155,INK,0,18,.165);hidden(5,0,0,.13,{white:'#f4e8d6',iris:RED,lid:INK,line:'#f4e8d6',sh:0})});
+   cut(box(-.3+o*.5,.14,.62,.07),'#07100c',0);disc(.4,.12,.05,'#e5aa35',.02,10);
+   const P=[[-.52,.86],[-.52+o,.84],[-.44,1.06],[-.78,1.06]];c.globalAlpha=.5*fl;cut(P,'#f4ff9d',0);c.globalAlpha=1});
+  layer(.05,()=>{for(let i=0;i<4;i++){const q=calm?.2+i*.2:(T*(.075+.02*hash(i))+i*.27)%1,dir=i%2?-1:1,x=dir>0?b.l-.4+q*(b.r-b.l+.8):b.r+.4-q*(b.r-b.l+.8),h=calm?0:Math.abs(Math.sin(T*13+i))*.018;at(x,.93+(i%2)*.07-h,()=>{c.scale(dir,1);cut([[-.2,.02],[-.17,-.07],[-.06,-.13],[.08,-.11],[.2,-.02],[.14,.04],[-.16,.05]],'#030705',0);const tl=calm?0:Math.sin(T*8+i)*.04;cut([[-.18,.02],[-.34,-.02+tl],[-.46,.05-tl],[-.34,.01+tl],[-.18,.045]],'#d98a7d',0);disc(.05,-.12,.035,'#030705',0,8);disc(.115,-.045,.013,'#f4ff9d',0,6)})}})},
+ // the last room: the sky they never found
+ b=>{layer(-.03,()=>{for(let y=Math.floor(b.t/.36);y*.36<b.b;y++)for(let x=Math.floor(b.l/.52);x*.52<b.r;x++){const X=x*.52+(y&1?.26:0),Y=y*.36;if(Math.hypot(X,Y*.9)<.98||!b.free(X,Y))continue;eye(X,Y,.14,0,{line:'#7a1210',sh:0})}});
+  layer(.03,()=>{cut(b.b>1.5?HEAD.map(([x,y])=>[x,y===2?1.0+x*.06:y]):HEAD,INK,.05);at(.05,-.33,()=>{disc(0,0,.45,BONE,0,30);c.save();trace(ring(0,0,.41,30),0);c.clip();c.fillStyle='#4aa9e0';c.fillRect(-.5,-.5,1,1);
+   const w=calm?.2:T*.15;at(.16,-.14,()=>{for(let i=0;i<10;i++){const a=i/10*TAU;cut([[Math.cos(a-.12)*.13,Math.sin(a-.12)*.13],[Math.cos(a)*.21,Math.sin(a)*.21],[Math.cos(a+.12)*.13,Math.sin(a+.12)*.13]],'#ffcf3a',0)}disc(0,0,.115,'#ffcf3a',0,16)},w);
+   const x=calm?-.2:((T*.05)%1.4)-.7;for(const[u,v,z]of[[x,-.2,1],[((x+1.4)%1.4)-.7,.0,.7]]){disc(u,v,.06*z,'#fff',0,10);disc(u+.07*z,v-.025*z,.07*z,'#fff',0,10);disc(u+.15*z,v,.055*z,'#fff',0,10)}
+   cut([[-.5,.2],[-.2,.08],[.1,.17],[.5,.04],[.5,.5],[-.5,.5]],'#2f9e58',0);cut([[-.5,.3],[-.05,.2],[.5,.3],[.5,.5],[-.5,.5]],'#1f7f45',0);
+   cut(bar(-.2,.2,-.2,.02,.03),'#6b2f1c',0);disc(-.2,-.03,.09,'#1f7f45',0,11);disc(-.14,.0,.06,'#2f9e58',0,9);
+   at(.02,.215,()=>{disc(0,-.13,.028,INK,0,9);cut([[-.03,0],[-.028,-.1],[.028,-.1],[.03,0]],INK,0);cut(bar(.02,-.085,.075,-.13-(calm?0:Math.sin(T*3)*.012),.015),INK,0)});
+   for(let i=0;i<3;i++){const p=calm?.3+i*.2:(T*.06+i*.33)%1,X=-.5+p,Y=-.28+i*.07+Math.sin(p*9)*.03,f=calm?.03:Math.sin(T*9+i)*.03;cut([[X-.045,Y-f],[X,Y],[X+.045,Y-f],[X,Y+.014]],INK,0)}c.restore()})})}
+];
+const cover=b=>{ // the entrance: one great eye, many small ones
+ layer(-.03,()=>{for(let y=Math.floor(b.t/.4);y*.4<b.b;y++)for(let x=Math.floor(b.l/.56);x*.56<b.r;x++){const X=x*.56+(y&1?.28:0),Y=y*.4,h=hash(x*17+y*5);if(Math.hypot(X,Y*1.25)<1.12||!b.free(X,Y))continue;eye(X,Y,.13,calm?1:clamp(1-1.4*bump(((T+h*9)%6)-3,.18)),{white:'#3d1d20',iris:'#7d1a1a',line:INK,sh:0})}});
+ layer(.03,()=>{for(let i=0;i<13;i++){const a=-Math.PI+(i+.5)/13*Math.PI;cut(bar(Math.cos(a)*.76,Math.sin(a)*.5,Math.cos(a)*1.02,Math.sin(a)*.86,.13,.015),RED,.03)}
+  eye(0,0,.98,calm?1:clamp(T*.9-.3)*(1-bump((T%6.5)-4,.13)),{lid:RED,iris:RED,sh:.04})})};
+
+function scene(i){const e=$('art').getBoundingClientRect(),u=Math.min(e.width,e.height)*.49,x=e.left+e.width/2,y=e.top+e.height/2,b={l:-x/u-.1,r:(W-x)/u+.1,t:-y/u-.1,b:(H-y)/u+.1},q=$('text').getBoundingClientRect(),z={l:(q.left-x)/u-.2,r:(q.right-x)/u+.1,t:(q.top-y)/u-.16,b:(q.bottom-y)/u+.16},h=(58-y)/u+.1;
+ b.free=(X,Y)=>Y>h&&!(X>z.l&&X<z.r&&Y>z.t&&Y<z.b);
+ sid=0;c.fillStyle=(BOOKS[i]||COVER).ground;c.fillRect(0,0,W,H);c.save();c.translate(x,y);c.scale(u,u);(DRAW[i]||cover)(b);c.restore()}
+
+let start=performance.now(),last=start,moved=-9e9,looping=false;
+function draw(n){
+ const d=Math.min(devicePixelRatio||1,1.75);W=innerWidth;H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ const dt=clamp((n-last)/1000,0,.1);last=n;T=calm?2:(n-start)/1000;cutN=calm?0:Math.floor(T*5)%4;
+ const idle=n-moved>4000,tx=idle?Math.sin(T*.6)*.6:clamp(mx/W*2-1,-1,1),ty=idle?Math.sin(T*.43)*.4:clamp(my/H*2-1,-1,1),k=1-Math.exp(-dt*6);gx+=(tx-gx)*k;gy+=(ty-gy)*k;
+ c.setTransform(d,0,0,d,0,0);eyePos=null;
+ const p=calm?1:clamp((n-turned)/800);if(p<1){scene(prev);eyePos=null;c.save();const R=Math.hypot(W,H)*1.06*ease(p);sid=900;c.beginPath();for(let i=0;i<40;i++){const a=i/40*TAU,r=R*(.94+.1*hash(i));c.lineTo(origin[0]+Math.cos(a)*r,origin[1]+Math.sin(a)*r)}c.closePath();c.clip();scene(cur);c.restore()}else scene(cur);
+ const b=$('eye');if(eyePos&&!found.has(cur)&&p===1){const z=Math.max(52,eyePos[2]*2.1);b.hidden=false;b.style.cssText=`width:${z}px;height:${z}px;margin:${-z/2}px;transform:translate(${eyePos[0]}px,${eyePos[1]}px)`}else b.hidden=true}
+function loop(n){draw(n);if(calm)looping=false;else requestAnimationFrame(loop)}
+function wake(){if(!looping){looping=true;requestAnimationFrame(loop)}}
+
+// ================= pages =================
+const LOCK='<svg viewBox="0 0 30 22" aria-hidden="true"><path class="o" d="M8 10h14v10h-14zM11 10v-4a4 4 0 0 1 8 0v4"/><path class="s" d="M8 10h14v10h-14zM11 10v-4a4 4 0 0 1 7.6-1.6"/></svg>';
+const ICON='<svg viewBox="0 0 30 22" aria-hidden="true"><path class="s" d="M3 8q12 9 24 0M7 12l-2 4M15 14v4M23 12l2 4"/><path class="o" d="M2 11q13-15 26 0q-13 15-26 0z"/><circle class="o" cx="15" cy="11" r="3" fill="currentColor"/></svg>';
+$('shelf').innerHTML=BOOKS.map((b,i)=>`<button type="button" style="--c:${b.ground};--k:${b.ink};--h:${[0,9,3,12,5,8,2][i]}px">${i===LAST?LOCK:ICON}<span>${b.spine}</span></button>`).join('');
+const spines=[...$('shelf').children];
+const left=()=>LAST-found.size;
+function shelf(){spines.forEach((s,i)=>{const o=i===LAST?!left():found.has(i);s.classList.toggle('shut',o);s.setAttribute('aria-label',BOOKS[i].spine+(i===LAST?(left()?', locked':', unlocked'):o?', eye shut':', eye watching'));i===cur?s.setAttribute('aria-current','page'):s.removeAttribute('aria-current')})}
+function acts(list){$('acts').replaceChildren(...list.map(([t,f,main])=>{const e=document.createElement(typeof f==='string'?'a':'button');if(typeof f==='string')e.href=f;else{e.type='button';e.onclick=f}e.textContent=t;if(main)e.className='main';return e}))}
+function buttons(){
+ if(cur<0)acts(slow&&calm?[['Enter with motion',()=>{setMotion(true);show(0)},1],['Enter without motion',()=>show(0)]]:[['Enter the first room',()=>show(0),1]]);
+ else if(cur===LAST)acts([...LINKS.filter(l=>l[1]),['Begin again',()=>{found.clear();openAt={};save();show(-1)}]]);
+ else if(found.has(cur))acts([[left()?'Next room':'Enter the last room',next,1]]);
+ else acts([['Next room',next,1],['Show me the eye',()=>{$('eye').classList.add('hint');$('say').textContent='There. Touch it.'}]])}
+function save(){try{localStorage.setItem('rooms',JSON.stringify([...found]))}catch(e){}}
+function next(){
+ if(!left())return show(LAST);if(cur<LAST-1)return show(cur+1);
+ const m=[0,1,2,3,4,5].find(i=>!found.has(i)&&i!==cur);if(m===undefined){$('eye').classList.add('hint');$('say').textContent='Only this eye is still watching. Touch it.'}else show(m)}
+function show(i){
+ if(i===LAST&&left()){$('say').textContent=`The last room is locked. ${left()} ${left()===1?'eye is':'eyes are'} still watching.`;return}
+ if(i===cur&&$('quote').textContent)return;
+ const n=performance.now(),b=BOOKS[i],r=(spines[i]||$('home')).getBoundingClientRect();if(cur!==i){prev=cur;cur=i;turned=n;origin=[r.left+r.width/2,r.top+r.height/2];rustle()}
+ $('eye').classList.remove('hint');root.style.setProperty('--ground',(b||COVER).ground);root.style.setProperty('--ink',(b||COVER).ink);
+ const q=b?b.quote:'Big Brother is watching you.';$('quote').className=b?.long?'long':'';$('quote').innerHTML=q.split(' ').map((w,j)=>`<span style="--i:${j+4}">${w}</span>`).join(' ');
+ $('from').innerHTML='George Orwell, <i>Nineteen Eighty-Four</i>'+(b?', '+b.from:', 1949');$('sign').hidden=i!==LAST;
+ $('mean').textContent=b?b.mean:'Six rooms. In each one, an eye is watching you. Find it, touch it, and it shuts. Shut all six and the last room opens.';
+ $('say').textContent=!b||i===LAST?'':found.has(i)?'Nobody is watching this room now.':'One eye is watching you. Find it and touch it.';
+ for(const e of['from','mean','acts','say']){$(e).classList.remove('late');void $(e).offsetWidth;$(e).classList.add('late')}
+ buttons();shelf();wake()}
+$('eye').onclick=()=>{if(found.has(cur))return;found.add(cur);openAt[cur]=T;save();chime();$('eye').classList.remove('hint');$('say').textContent=left()?`Shut. ${left()} still watching.`:'All six are shut. The last room is open.';buttons();shelf();wake();$('acts').firstChild.focus({preventScroll:true})};
+spines.forEach((s,i)=>s.onclick=()=>show(i));$('home').onclick=()=>show(-1);
+function setMotion(on){calm=!on;root.classList.toggle('move',on);$('motion').textContent='Motion: '+(on?'on':'off');start=performance.now();openAt={};wake()}
+$('motion').onclick=()=>{setMotion(calm);if(cur<0)buttons()};
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;moved=performance.now()});addEventListener('pointerdown',e=>{mx=e.clientX;my=e.clientY;moved=performance.now()});
+addEventListener('resize',wake);
+const step=d=>{if(d>0)cur===LAST?0:next();else if(cur>-1)show(cur-1)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1)});
+let sw=null;addEventListener('touchstart',e=>{sw=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+addEventListener('touchend',e=>{if(!sw)return;const x=e.changedTouches[0].clientX-sw[0],y=e.changedTouches[0].clientY-sw[1];sw=null;if(Math.abs(x)>60&&Math.abs(x)>Math.abs(y)*1.6)step(x<0?1:-1)},{passive:true});
+
+// ================= sound: paper, a bell, a heart =================
+let ac=null,on=false,hb=0;
+const tone=(f,t,l,v,f2=f)=>{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+l*.6);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+l);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+l+.05)};
+function rustle(){if(!on)return;const l=.5,b=ac.createBuffer(1,ac.sampleRate*l,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const q=i/d.length;d[i]=(Math.random()*2-1)*Math.sin(q*Math.PI)**2*(.4+.6*Math.random())}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=2600;f.Q.value=.6;g.gain.value=.22;s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}
+function chime(){if(on)[660,523,440,330].forEach((f,i)=>tone(f,i*.09,1.1,.09))}
+function pulse(){if(on&&cur===5){tone(72,0,.22,.5,40);tone(66,.28,.2,.35,38)}}
+$('sound').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();on=!on;clearInterval(hb);if(on){ac.resume();rustle();hb=setInterval(pulse,1150)}}catch(e){on=false}$('sound').textContent='Sound: '+(on?'on':'off');$('sound').setAttribute('aria-pressed',on)};
+
+{const g=document.createElement('canvas');g.width=g.height=180;const x=g.getContext('2d'),d=x.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()<.5?0:255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=Math.random()*20}x.putImageData(d,0,0);$('grain').style.backgroundImage=`url(${g.toDataURL()})`}
+mx=innerWidth/2;my=innerHeight/2;setMotion(!calm);show(-1);
+}
+</script>
+</body>
+</html>
